@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedPlus — Smart Pharmacy Comparison</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --g:#1a6b4a;--gm:#2d9b6e;--gl:#e6f5ed;--gd:#0e3d2a;--g2:#b5dbc8;
+  --acc:#f59e2b;--accl:#fef3e0;
+  --bg:#f4f7f5;--card:#fff;--bdr:#e0ebe5;
+  --t1:#0d2118;--t2:#3d6050;--t3:#8aaa9a;
+  --red:#dc2626;--redl:#fee2e2;
+  --blue:#1d4ed8;--bluel:#dbeafe;
+  --yelw:#b45309;--yelwl:#fef3c7;
+  --r:14px;--rs:8px;--sh:0 2px 16px rgba(14,61,42,.09);
+  --F:'Plus Jakarta Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--F);background:var(--bg);color:var(--t1);font-size:15px;line-height:1.5}
+h1,h2,h3,h4{line-height:1.25}
+a{color:inherit;text-decoration:none}
+input,select,textarea,button{font-family:var(--F)}
+button{cursor:pointer;border:none;background:none}
+
+/* === LAYOUT === */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.page{display:none;flex-direction:column;flex:1}
+.page.show{display:flex}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;width:100%}
+
+/* === NAV === */
+nav{background:var(--gd);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:500;box-shadow:0 2px 20px rgba(0,0,0,.2)}
+.nav-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:20px;letter-spacing:-.5px}
+.nav-pill{width:32px;height:32px;background:var(--acc);border-radius:8px;display:grid;place-items:center;font-size:17px}
+.nav-links{display:flex;gap:4px}
+.nav-btn{color:rgba(255,255,255,.75);padding:7px 14px;border-radius:7px;font-size:13.5px;font-weight:500;transition:.18s}
+.nav-btn:hover,.nav-btn.on{background:rgba(255,255,255,.12);color:#fff}
+.nav-btn.on{font-weight:600}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.nav-role{font-size:12px;color:rgba(255,255,255,.6);font-weight:500}
+
+/* === BUTTONS === */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 22px;border-radius:9px;font-size:14px;font-weight:600;transition:.18s;cursor:pointer;border:none}
+.btn:active{transform:scale(.97)}
+.btn-g{background:var(--g);color:#fff}
+.btn-g:hover{background:var(--gd)}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-acc:hover{background:#d97706}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-light{background:var(--gl);color:var(--g);border:1px solid var(--g2)}
+.btn-light:hover{background:var(--g2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-outline{background:#fff;color:var(--g);border:1.5px solid var(--g2)}
+.btn-outline:hover{background:var(--gl)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-lg{padding:14px 32px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.w100{width:100%;justify-content:center}
+
+/* === FORM === */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.frow.f3{grid-template-columns:1fr 1fr 1fr}
+.frow.f1{grid-template-columns:1fr}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.span2{grid-column:1/-1}
+label{font-size:13px;font-weight:600;color:var(--t2)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],input[type=date],select,textarea{
+  padding:10px 13px;border:1.5px solid var(--bdr);border-radius:9px;
+  font-size:14px;color:var(--t1);background:#fff;width:100%;transition:.18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gm);box-shadow:0 0 0 3px rgba(45,155,110,.13)}
+input.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+textarea{resize:vertical;min-height:70px}
+.field-err{font-size:12px;color:var(--red);margin-top:2px}
+.input-hint{font-size:12px;color:var(--t3);margin-top:3px}
+
+/* === CARDS === */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
+.card-sm{padding:16px}
+.card-flat{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:18px}
+
+/* === ALERTS === */
+.alert{padding:12px 16px;border-radius:9px;font-size:14px;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.alert-info{background:var(--bluel);color:var(--blue);border-left:4px solid var(--blue)}
+.alert-success{background:#dcfce7;color:#166534;border-left:4px solid #16a34a}
+.alert-warn{background:var(--yelwl);color:var(--yelw);border-left:4px solid var(--acc)}
+.alert-err{background:var(--redl);color:var(--red);border-left:4px solid var(--red)}
+
+/* === BADGES === */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-g{background:#dcfce7;color:#166534}
+.badge-r{background:var(--redl);color:var(--red)}
+.badge-b{background:var(--bluel);color:var(--blue)}
+.badge-y{background:var(--yelwl);color:var(--yelw)}
+.badge-gr{background:#f3f4f6;color:#374151}
+
+/* === TABS === */
+.tabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:22px;gap:2px}
+.tab{padding:9px 18px;font-size:14px;font-weight:500;color:var(--t2);border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:.18s;cursor:pointer}
+.tab.on{color:var(--g);border-bottom-color:var(--g);font-weight:700}
+.tab:hover{color:var(--t1)}
+
+/* === STEPS === */
+.steps-bar{display:flex;align-items:center;margin-bottom:28px;padding:0 4px}
+.step-item{display:flex;align-items:center;gap:8px;flex:1}
+.step-item:last-child{flex:none}
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--bdr);background:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--t3);flex-shrink:0;transition:.3s}
+.step-item.done .step-circle{background:var(--g);border-color:var(--g);color:#fff}
+.step-item.act .step-circle{background:var(--acc);border-color:var(--acc);color:#fff}
+.step-label{font-size:12.5px;font-weight:500;color:var(--t3);white-space:nowrap}
+.step-item.done .step-label,.step-item.act .step-label{color:var(--t1);font-weight:600}
+.step-line{flex:1;height:2px;background:var(--bdr);margin:0 6px;transition:.3s}
+.step-item.done+.step-line{background:var(--g)}
+
+/* === HERO === */
+.hero{background:linear-gradient(135deg,var(--gd),#1a5c3a,var(--gm));color:#fff;padding:64px 24px 80px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1' fill='%23ffffff' fill-opacity='0.04'/%3E%3C/svg%3E");pointer-events:none}
+.hero-tag{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:600;display:inline-block;margin-bottom:18px;backdrop-filter:blur(4px)}
+.hero h1{font-size:42px;font-weight:800;letter-spacing:-1.5px;margin-bottom:16px;position:relative}
+.hero h1 em{color:var(--acc);font-style:normal}
+.hero p{font-size:17px;opacity:.85;max-width:540px;margin:0 auto 32px;line-height:1.7}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.feat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;padding:32px 24px;max-width:1080px;margin:0 auto;width:100%}
+.feat-box{background:#fff;border:1px solid var(--bdr);border-radius:var(--r);padding:20px 18px;transition:.2s}
+.feat-box:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.feat-icon{font-size:30px;margin-bottom:10px}
+.feat-box h3{font-size:14px;font-weight:700;color:var(--gd);margin-bottom:6px}
+.feat-box p{font-size:13px;color:var(--t2);line-height:1.55}
+
+/* === UPLOAD === */
+.upload-area{border:2.5px dashed var(--gm);border-radius:var(--r);padding:44px 28px;text-align:center;cursor:pointer;transition:.25s;position:relative;background:#fff}
+.upload-area:hover,.upload-area.drag{border-color:var(--g);background:var(--gl);transform:scale(1.005)}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-area .ui{font-size:50px;margin-bottom:14px;pointer-events:none}
+.upload-area h3{font-size:17px;font-weight:700;color:var(--gd);margin-bottom:6px;pointer-events:none}
+.upload-area p{color:var(--t2);font-size:14px;pointer-events:none}
+.rx-preview-img{max-width:100%;max-height:180px;border-radius:10px;border:2px solid var(--bdr);margin-top:14px}
+
+/* === AI LOADER === */
+.ai-reading{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--gl);border-radius:10px;border:1px solid var(--g2);font-size:14px;font-weight:600;color:var(--g)}
+.spin{width:18px;height:18px;border:2.5px solid var(--g2);border-top-color:var(--g);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* === MED TABLE === */
+.mtable{width:100%;border-collapse:collapse;font-size:14px}
+.mtable th{background:var(--gl);padding:10px 12px;text-align:left;font-weight:600;font-size:13px;color:var(--gd)}
+.mtable th:first-child{border-radius:8px 0 0 0}
+.mtable th:last-child{border-radius:0 8px 0 0}
+.mtable td{padding:9px 12px;border-bottom:1px solid var(--bdr)}
+.mtable tr:hover td{background:#fafcfb}
+.mtable td input,.mtable td select{padding:6px 10px;font-size:13px;border-radius:7px}
+
+/* === PHARMACY CARD === */
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+.p-card{background:#fff;border:2px solid var(--bdr);border-radius:var(--r);padding:18px;cursor:pointer;transition:.22s;position:relative}
+.p-card:hover{border-color:var(--gm);box-shadow:var(--sh)}
+.p-card.sel{border-color:var(--g);background:var(--gl)}
+.p-card.sel::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;background:var(--g);color:#fff;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.p-icon{font-size:26px;margin-bottom:8px}
+.p-name{font-size:15px;font-weight:700;color:var(--gd)}
+.p-rating{font-size:13px;color:var(--acc);font-weight:600;margin-top:2px}
+.p-meta{font-size:13px;color:var(--t2);margin-top:5px;line-height:1.5}
+.p-disc{background:var(--yelwl);color:var(--yelw);border-radius:7px;padding:4px 10px;font-size:12.5px;font-weight:700;display:inline-block;margin-top:8px}
+.p-avail{font-size:12px;margin-top:6px}
+.p-avail.ok{color:#16a34a}
+.p-avail.na{color:var(--red)}
+
+/* === QUOTE CARD === */
+.q-card{background:#fff;border:2px solid var(--bdr);border-radius:var(--r);padding:20px;margin-bottom:14px;transition:.2s}
+.q-card.best{border-color:#16a34a;background:#f0fdf4}
+.q-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.q-name{font-size:17px;font-weight:700;color:var(--gd)}
+.q-total-box{text-align:right}
+.q-orig{font-size:13px;text-decoration:line-through;color:var(--t3)}
+.q-price{font-size:26px;font-weight:800;color:var(--g)}
+.q-save{background:var(--yelwl);color:var(--yelw);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;display:inline-block}
+.q-items{width:100%;border-collapse:collapse;font-size:13.5px}
+.q-items td{padding:7px 10px;border-bottom:1px solid var(--bdr)}
+.q-items tr:last-child td{border:none}
+.q-avail-err{color:var(--red);font-size:12px;font-style:italic}
+
+/* === PAYMENT === */
+.pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pay-opt{border:2px solid var(--bdr);border-radius:10px;padding:14px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:10px}
+.pay-opt:hover{border-color:var(--gm)}
+.pay-opt.sel{border-color:var(--g);background:var(--gl)}
+.pay-opt-icon{font-size:22px}
+.pay-opt-name{font-size:14px;font-weight:600;color:var(--t1)}
+.pay-opt-desc{font-size:12px;color:var(--t2)}
+.upi-box{background:var(--gl);border:2px dashed var(--g2);border-radius:12px;padding:24px;text-align:center;margin-top:14px}
+.upi-qr{width:120px;height:120px;background:#fff;border:2px solid var(--bdr);border-radius:8px;margin:0 auto 10px;display:grid;place-items:center;font-size:48px}
+.cod-box{background:var(--yelwl);border:1px solid #fcd34d;border-radius:12px;padding:16px;margin-top:14px;font-size:14px;color:var(--yelw)}
+
+/* === ORDER TIMELINE === */
+.timeline{margin:16px 0}
+.tl-item{display:flex;gap:14px;margin-bottom:16px}
+.tl-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:3px;position:relative}
+.tl-dot::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);width:2px;height:calc(100% + 8px);background:var(--bdr)}
+.tl-item:last-child .tl-dot::after{display:none}
+.tl-dot.done{background:var(--g)}
+.tl-dot.act{background:var(--acc);box-shadow:0 0 0 3px rgba(245,158,43,.25)}
+.tl-dot.wait{background:var(--bdr)}
+.tl-text .ev{font-size:14px;font-weight:600;color:var(--t1)}
+.tl-text .ti{font-size:12px;color:var(--t3);margin-top:1px}
+
+/* === ADMIN / PHARMACY OWNER === */
+.side-layout{display:flex;flex:1;min-height:0}
+.sidebar{width:215px;background:var(--gd);display:flex;flex-direction:column;min-height:calc(100vh - 60px);flex-shrink:0}
+.sb-section{padding:12px 0}
+.sb-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.35);padding:0 18px 6px;letter-spacing:.06em;text-transform:uppercase}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:14px;font-weight:500;color:rgba(255,255,255,.7);cursor:pointer;transition:.18s;border-right:3px solid transparent}
+.sb-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.sb-item.on{background:rgba(255,255,255,.1);color:#fff;border-right-color:var(--acc)}
+.sb-icon{font-size:16px;width:20px;text-align:center}
+.main-area{flex:1;padding:28px;overflow:auto;background:var(--bg)}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-hdr h2{font-size:22px;font-weight:700;color:var(--gd)}
+.page-hdr p{font-size:14px;color:var(--t2);margin-top:2px}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;margin-bottom:26px}
+.stat-box{background:#fff;border:1px solid var(--bdr);border-radius:var(--r);padding:18px 16px}
+.stat-n{font-size:30px;font-weight:800;color:var(--gd);line-height:1}
+.stat-l{font-size:13px;color:var(--t2);margin-top:4px}
+.stat-c{font-size:12px;font-weight:600;margin-top:5px}
+.stat-c.up{color:#16a34a}.stat-c.dn{color:var(--red)}
+
+/* === DATA TABLE === */
+.dtable{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--bdr)}
+.dtable th{background:var(--gl);padding:11px 14px;text-align:left;font-size:13px;font-weight:600;color:var(--gd)}
+.dtable td{padding:11px 14px;border-bottom:1px solid var(--bdr)}
+.dtable tr:last-child td{border:none}
+.dtable tr:hover td{background:#fafcfb}
+.dtable-wrap{overflow-x:auto;border-radius:var(--r)}
+
+/* === MODAL === */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}
+.modal-lg{max-width:620px}
+.modal-xl{max-width:780px}
+.modal h3{font-size:19px;font-weight:700;color:var(--gd);margin-bottom:18px}
+.modal-close{position:absolute;top:16px;right:16px;font-size:22px;color:var(--t3);background:var(--bg);border:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.modal-close:hover{color:var(--t1);background:var(--bdr)}
+
+/* === STOCK GRID === */
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.stock-card{background:#fff;border:1px solid var(--bdr);border-radius:10px;padding:14px}
+.stock-name{font-size:14px;font-weight:600;color:var(--t1)}
+.stock-qty{font-size:22px;font-weight:800;color:var(--gd);margin:4px 0}
+.stock-price{font-size:13px;color:var(--t2)}
+.stock-status{font-size:12px;font-weight:600}
+.stock-status.ok{color:#16a34a}.stock-status.low{color:var(--yelw)}.stock-status.out{color:var(--red)}
+.stock-actions{display:flex;gap:6px;margin-top:10px}
+
+/* === AUTH === */
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,var(--bg) 0%,var(--gl) 100%)}
+.auth-box{background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 8px 40px rgba(14,61,42,.12)}
+.auth-logo{text-align:center;margin-bottom:26px}
+.auth-logo .brand{font-size:26px;font-weight:800;color:var(--gd)}
+.auth-logo .brand em{color:var(--acc);font-style:normal}
+.auth-title{font-size:22px;font-weight:700;margin-bottom:5px;color:var(--gd)}
+.auth-sub{font-size:14px;color:var(--t2);margin-bottom:22px}
+.auth-link{color:var(--g);font-weight:600}
+.auth-demo{background:var(--gl);border:1px solid var(--g2);border-radius:9px;padding:12px 14px;margin-top:16px;font-size:13px;color:var(--t2)}
+.auth-demo strong{color:var(--gd)}
+.role-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.role-opt{border:2px solid var(--bdr);border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:.2s}
+.role-opt:hover{border-color:var(--gm)}
+.role-opt.sel{border-color:var(--g);background:var(--gl)}
+.role-opt .ri{font-size:24px;margin-bottom:4px}
+.role-opt .rn{font-size:13px;font-weight:600;color:var(--t1)}
+.role-opt .rd{font-size:12px;color:var(--t2)}
+
+/* === MISC === */
+hr.div{border:none;border-top:1px solid var(--bdr);margin:18px 0}
+.empty-state{text-align:center;padding:48px 20px;color:var(--t3)}
+.empty-state .ei{font-size:52px;margin-bottom:14px}
+.empty-state p{font-size:15px}
+.progress-bar{background:var(--bdr);border-radius:20px;height:8px;overflow:hidden}
+.progress-fill{height:100%;background:var(--g);border-radius:20px;transition:.5s}
+.flex{display:flex}.items-c{align-items:center}.j-between{justify-content:space-between}.gap-8{gap:8px}.gap-12{gap:12px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}.mt-24{margin-top:24px}
+.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}
+.text-sm{font-size:13px}.text-xs{font-size:12px}.text-muted{color:var(--t2)}.font-b{font-weight:700}.col-g{color:var(--g)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.hidden{display:none!important}
+.sep{height:1px;background:var(--bdr);margin:16px 0}
+@media(max-width:768px){.frow{grid-template-columns:1fr}.hero h1{font-size:28px}.grid2{grid-template-columns:1fr}.sidebar{display:none}.pay-opts{grid-template-columns:1fr}.steps-bar .step-label{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ========== NAV ========== -->
+<nav id="NAV">
+  <div class="nav-brand"><div class="nav-pill">➕</div>MedPlus</div>
+  <div class="nav-links" id="navLinks"></div>
+  <div class="nav-right" id="navRight">
+    <button class="btn btn-ghost btn-sm" onclick="goto('login')">Sign In</button>
+    <button class="btn btn-acc btn-sm" onclick="goto('signup')">Sign Up Free</button>
+  </div>
+</nav>
+
+<!-- ========== HOME ========== -->
+<div class="page" id="pg-home">
+  <div class="hero">
+    <div class="hero-tag">🏥 India's Smartest Pharmacy Platform</div>
+    <h1>Compare Pharmacies,<br>Save on Every <em>Prescription</em></h1>
+    <p>Upload your prescription — our AI reads it instantly. Get real quotes from multiple pharmacies. Choose best price, get home delivery.</p>
+    <div class="hero-actions">
+      <button class="btn btn-acc btn-lg" onclick="requireLogin('inquiry')">📋 Upload Prescription</button>
+      <button class="btn btn-ghost btn-lg" onclick="goto('signup')">Create Free Account →</button>
+    </div>
+  </div>
+  <div class="feat-strip">
+    <div class="feat-box"><div class="feat-icon">🤖</div><h3>AI Prescription Reading</h3><p>Upload a photo — AI reads medicine names, dosages, patient info automatically</p></div>
+    <div class="feat-box"><div class="feat-icon">🏪</div><h3>Multi-Pharmacy Quotes</h3><p>Compare Budget Pharmacy, Neethi, MedCorner & more in seconds</p></div>
+    <div class="feat-box"><div class="feat-icon">💰</div><h3>Up to 20% Savings</h3><p>See real discounts side-by-side. Best deal highlighted automatically</p></div>
+    <div class="feat-box"><div class="feat-icon">🚚</div><h3>Home Delivery</h3><p>Order and track doorstep delivery with real-time status updates</p></div>
+    <div class="feat-box"><div class="feat-icon">👴</div><h3>Senior Friendly</h3><p>Large text, auto-fill, minimal typing — designed for everyone</p></div>
+    <div class="feat-box"><div class="feat-icon">🔒</div><h3>100% Secure</h3><p>Prescriptions encrypted. Never shared without consent</p></div>
+  </div>
+  <div style="background:var(--gd);color:#fff;padding:44px 24px;text-align:center;margin-top:auto">
+    <h2 style="font-size:26px;font-weight:800;margin-bottom:10px">Ready to save on your medicines?</h2>
+    <p style="opacity:.75;margin-bottom:22px;font-size:16px">Join thousands already saving with MedPlus</p>
+    <button class="btn btn-acc btn-lg" onclick="requireLogin('inquiry')">Get Started — It's Free</button>
+  </div>
+</div>
+
+<!-- ========== LOGIN ========== -->
+<div class="page" id="pg-login">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo"><div class="brand">Med<em>Plus</em> ➕</div></div>
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to your MedPlus account</div>
+      <div id="loginErr" class="alert alert-err hidden mb-12"></div>
+      <div class="fg mb-16"><label>Email Address</label><input type="email" id="li_email" placeholder="you@email.com"></div>
+      <div class="fg mb-16"><label>Password</label><input type="password" id="li_pass" placeholder="Your password"></div>
+      <button class="btn btn-g w100 btn-lg" onclick="doLogin()">Sign In →</button>
+      <div class="auth-demo">
+        <strong>Demo Accounts:</strong><br>
+        👤 Customer: user@demo.com / pass123<br>
+        🏥 Pharmacy: pharmacy@demo.com / pharm123<br>
+        ⚙️ Admin: admin@medplus.com / admin123
+      </div>
+      <div style="text-align:center;font-size:14px;margin-top:16px">No account? <a href="#" class="auth-link" onclick="goto('signup');return false">Sign Up Free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SIGNUP ========== -->
+<div class="page" id="pg-signup">
+  <div class="auth-wrap">
+    <div class="auth-box" style="max-width:480px">
+      <div class="auth-logo"><div class="brand">Med<em>Plus</em> ➕</div></div>
+      <div class="auth-title">Create your account</div>
+      <div class="auth-sub">Choose your role to get started</div>
+      <div class="role-selector mb-12">
+        <div class="role-opt sel" id="role_customer" onclick="selectRole('customer')"><div class="ri">👤</div><div class="rn">Customer</div><div class="rd">Buy medicines</div></div>
+        <div class="role-opt" id="role_pharmacy" onclick="selectRole('pharmacy')"><div class="ri">🏥</div><div class="rn">Pharmacy Owner</div><div class="rd">Manage your store</div></div>
+      </div>
+      <div id="signupErr" class="alert alert-err hidden mb-12"></div>
+      <div class="frow">
+        <div class="fg"><label>First Name</label><input id="su_first" placeholder="Ravi"></div>
+        <div class="fg"><label>Last Name</label><input id="su_last" placeholder="Kumar"></div>
+        <div class="fg span2"><label>Email Address</label><input type="email" id="su_email" placeholder="you@email.com"></div>
+        <div class="fg"><label>Password</label><input type="password" id="su_pass" placeholder="Min 6 chars"></div>
+        <div class="fg"><label>Confirm Password</label><input type="password" id="su_pass2" placeholder="Repeat"></div>
+        <div class="fg span2"><label>Phone Number</label><input type="tel" id="su_phone" placeholder="+91 99999 00000"></div>
+        <div class="fg span2 hidden" id="pharmNameRow"><label>Pharmacy Name</label><input id="su_phname" placeholder="e.g. Budget Pharmacy"></div>
+      </div>
+      <button class="btn btn-g w100 btn-lg mt-16" onclick="doSignup()">Create Account →</button>
+      <div style="text-align:center;font-size:14px;margin-top:14px">Have account? <a href="#" class="auth-link" onclick="goto('login');return false">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== INQUIRY ========== -->
+<div class="page" id="pg-inquiry">
+  <div class="wrap" style="padding-top:28px;padding-bottom:40px">
+    <!-- Steps Bar -->
+    <div class="steps-bar" id="stepsBar">
+      <div class="step-item act" id="si1"><div class="step-circle" id="sc1">1</div><span class="step-label">Upload</span></div>
+      <div class="step-line" id="sl1"></div>
+      <div class="step-item" id="si2"><div class="step-circle" id="sc2">2</div><span class="step-label">Review Details</span></div>
+      <div class="step-line" id="sl2"></div>
+      <div class="step-item" id="si3"><div class="step-circle" id="sc3">3</div><span class="step-label">Select Pharmacies</span></div>
+      <div class="step-line" id="sl3"></div>
+      <div class="step-item" id="si4"><div class="step-circle" id="sc4">4</div><span class="step-label">Compare Quotes</span></div>
+      <div class="step-line" id="sl4"></div>
+      <div class="step-item" id="si5"><div class="step-circle" id="sc5">5</div><span class="step-label">Order & Pay</span></div>
+    </div>
+    <div id="inqSteps"></div>
+  </div>
+</div>
+
+<!-- ========== ORDERS ========== -->
+<div class="page" id="pg-orders">
+  <div class="wrap" style="padding-top:28px;padding-bottom:40px">
+    <div class="page-hdr"><div><h2>My Orders</h2><p class="text-muted text-sm">Track all your pharmacy inquiries and deliveries</p></div></div>
+    <div class="tabs">
+      <div class="tab on" onclick="filterTab(this,'all')">All</div>
+      <div class="tab" onclick="filterTab(this,'active')">Active</div>
+      <div class="tab" onclick="filterTab(this,'delivered')">Delivered</div>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- ========== ADMIN PANEL ========== -->
+<div class="page" id="pg-admin">
+  <div class="side-layout">
+    <div class="sidebar" id="adminSidebar">
+      <div class="sb-section">
+        <div class="sb-label">Overview</div>
+        <div class="sb-item on" onclick="showAdminPanel('dashboard',this)"><span class="sb-icon">📊</span>Dashboard</div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Management</div>
+        <div class="sb-item" onclick="showAdminPanel('inquiries',this)"><span class="sb-icon">📋</span>Inquiries</div>
+        <div class="sb-item" onclick="showAdminPanel('orders',this)"><span class="sb-icon">📦</span>Orders</div>
+        <div class="sb-item" onclick="showAdminPanel('pharmacies',this)"><span class="sb-icon">🏪</span>Pharmacies</div>
+        <div class="sb-item" onclick="showAdminPanel('users',this)"><span class="sb-icon">👥</span>Users</div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">System</div>
+        <div class="sb-item" onclick="showAdminPanel('settings',this)"><span class="sb-icon">⚙️</span>Settings</div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="sb-item" onclick="doLogout()" style="margin-bottom:12px"><span class="sb-icon">🚪</span>Logout</div>
+    </div>
+    <div class="main-area" id="adminMain"></div>
+  </div>
+</div>
+
+<!-- ========== PHARMACY OWNER PANEL ========== -->
+<div class="page" id="pg-pharmacy">
+  <div class="side-layout">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">My Pharmacy</div>
+        <div class="sb-item on" onclick="showPharmPanel('dashboard',this)"><span class="sb-icon">📊</span>Dashboard</div>
+        <div class="sb-item" onclick="showPharmPanel('stock',this)"><span class="sb-icon">📦</span>Stock Manager</div>
+        <div class="sb-item" onclick="showPharmPanel('inquiries',this)"><span class="sb-icon">📋</span>Incoming Inquiries</div>
+        <div class="sb-item" onclick="showPharmPanel('orders',this)"><span class="sb-icon">🛒</span>Active Orders</div>
+        <div class="sb-item" onclick="showPharmPanel('profile',this)"><span class="sb-icon">🏥</span>Pharmacy Profile</div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="sb-item" onclick="doLogout()" style="margin-bottom:12px"><span class="sb-icon">🚪</span>Logout</div>
+    </div>
+    <div class="main-area" id="pharmMain"></div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<!-- ========== MODALS ========== -->
+<div class="overlay" id="payModal">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('payModal')">×</button>
+    <h3>💳 Complete Payment</h3>
+    <div id="payModalContent"></div>
+  </div>
+</div>
+<div class="overlay" id="orderDetailModal">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('orderDetailModal')">×</button>
+    <div id="orderDetailContent"></div>
+  </div>
+</div>
+<div class="overlay" id="stockModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('stockModal')">×</button>
+    <h3 id="stockModalTitle">Update Stock</h3>
+    <div id="stockModalContent"></div>
+  </div>
+</div>
+<div class="overlay" id="inquiryRespondModal">
+  <div class="modal modal-xl">
+    <button class="modal-close" onclick="closeModal('inquiryRespondModal')">×</button>
+    <h3>📋 Respond to Inquiry</h3>
+    <div id="inquiryRespondContent"></div>
+  </div>
+</div>
+<div class="overlay" id="addPharmModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addPharmModal')">×</button>
+    <h3>Add New Pharmacy</h3>
+    <div id="addPharmContent"></div>
+  </div>
+</div>
+<div class="overlay" id="successModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:64px;margin-bottom:12px">🎉</div>
+    <h3 style="font-size:24px;color:var(--gd)">Order Placed!</h3>
+    <div id="successContent"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+const DB = {
+  users: [
+    {id:1,email:'user@demo.com',pass:'pass123',name:'Ravi Kumar',phone:'+91 98765 43210',role:'customer'},
+    {id:2,email:'admin@medplus.com',pass:'admin123',name:'Admin User',phone:'+91 99000 11122',role:'admin'},
+    {id:3,email:'pharmacy@demo.com',pass:'pharm123',name:'Budget Pharmacy Owner',phone:'+91 90001 22233',role:'pharmacy',pharmacyId:1},
+    {id:4,email:'neethi@demo.com',pass:'neethi123',name:'Neethi Medical Owner',phone:'+91 80001 33344',role:'pharmacy',pharmacyId:2},
+  ],
+  pharmacies: [
+    {id:1,name:'Budget Pharmacy',icon:'🏷️',discount:15,rating:4.8,ordersCount:342,status:'active',delivery:'Free delivery',time:'45–60 min',tagline:'Best prices guaranteed',phone:'+91 90001 22233',address:'MG Road, Chennai',stock:[]},
+    {id:2,name:'Neethi Medical',icon:'🌿',discount:12,rating:4.6,ordersCount:218,status:'active',delivery:'₹30 delivery fee',time:'30–45 min',tagline:'Trusted since 1998',phone:'+91 80001 33344',address:'Anna Nagar, Chennai',stock:[]},
+    {id:3,name:'MedCorner Plus',icon:'💊',discount:10,rating:4.4,ordersCount:165,status:'active',delivery:'Free above ₹500',time:'60–90 min',tagline:'Wide stock',phone:'+91 70002 44455',address:'T Nagar, Chennai',stock:[]},
+    {id:4,name:'Apollo Pharmacy',icon:'⚕️',discount:8,rating:4.7,ordersCount:512,status:'active',delivery:'Free delivery',time:'2–3 hours',tagline:'Premium quality',phone:'+91 60003 55566',address:'Adyar, Chennai',stock:[]},
+  ],
+  orders: [],
+  inquiries: [],
+  orderIdCounter: 1000,
+  inquiryIdCounter: 100,
+};
+
+// Init pharmacy stocks
+const defaultMeds = ['Metformin 500mg','Amlodipine 5mg','Atorvastatin 10mg','Paracetamol 500mg','Amoxicillin 500mg','Losartan 50mg','Omeprazole 20mg','Cetirizine 10mg','Pantoprazole 40mg','Azithromycin 500mg'];
+DB.pharmacies.forEach(ph=>{
+  ph.stock = defaultMeds.map((m,i)=>({
+    id:i+1,name:m,qty:Math.floor(Math.random()*200)+20,
+    mrp:Math.round(40+Math.random()*120),
+    available:Math.random()>0.15
+  }));
+});
+
+// ============================================================
+// STATE
+// ============================================================
+let S = {
+  user: null,
+  signupRole: 'customer',
+  inquiry: {step:1,file:null,fileDataUrl:null,patientName:'',patientAge:'',doctorName:'',rxDate:'',notes:'',meds:[],days:'30',delivery:'Home Delivery',selectedPharmacies:new Set(),quotes:[],chosenQuote:null,chosenPayment:null},
+  ordersFilter:'all',
+  adminPanel:'dashboard',
+  pharmPanel:'dashboard',
+};
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goto(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  const pg = document.getElementById('pg-'+page);
+  if(pg) pg.classList.add('show');
+  updateNav(page);
+  if(page==='orders') renderOrders();
+  if(page==='admin'){S.adminPanel='dashboard';renderAdminMain();}
+  if(page==='pharmacy'){S.pharmPanel='dashboard';renderPharmMain();}
+  if(page==='inquiry'){S.inquiry={step:1,file:null,fileDataUrl:null,patientName:'',patientAge:'',doctorName:'',rxDate:'',notes:'',meds:[],days:'30',delivery:'Home Delivery',selectedPharmacies:new Set(),quotes:[],chosenQuote:null,chosenPayment:null};renderInquiryStep();}
+}
+function requireLogin(page){if(!S.user){goto('login');return;}goto(page);}
+
+function updateNav(page){
+  const links=document.getElementById('navLinks');
+  const right=document.getElementById('navRight');
+  links.innerHTML='';
+  if(!S.user){right.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="goto('login')">Sign In</button><button class="btn btn-acc btn-sm" onclick="goto('signup')">Sign Up</button>`;return;}
+  const pages = S.user.role==='admin'
+    ? [{k:'home',l:'Home'},{k:'admin',l:'Admin Panel'}]
+    : S.user.role==='pharmacy'
+    ? [{k:'pharmacy',l:'My Pharmacy'},{k:'home',l:'Home'}]
+    : [{k:'home',l:'Home'},{k:'inquiry',l:'New Inquiry'},{k:'orders',l:'My Orders'}];
+  pages.forEach(p=>{
+    const b=document.createElement('button');
+    b.className='nav-btn'+(page===p.k?' on':'');
+    b.textContent=p.l;b.onclick=()=>goto(p.k);links.appendChild(b);
+  });
+  right.innerHTML=`<span class="nav-role">${S.user.role==='admin'?'Admin':S.user.role==='pharmacy'?'Pharmacy':'Customer'}</span><div class="nav-avatar">${S.user.name.charAt(0).toUpperCase()}</div><button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>`;
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function doLogin(){
+  const email=document.getElementById('li_email').value.trim();
+  const pass=document.getElementById('li_pass').value;
+  const u=DB.users.find(x=>x.email===email&&x.pass===pass);
+  const err=document.getElementById('loginErr');
+  if(!u){err.textContent='❌ Invalid email or password. Check demo accounts below.';err.classList.remove('hidden');return;}
+  err.classList.add('hidden');
+  S.user=u;
+  if(u.role==='admin') goto('admin');
+  else if(u.role==='pharmacy') goto('pharmacy');
+  else goto('home');
+}
+function selectRole(r){
+  S.signupRole=r;
+  document.getElementById('role_customer').classList.toggle('sel',r==='customer');
+  document.getElementById('role_pharmacy').classList.toggle('sel',r==='pharmacy');
+  document.getElementById('pharmNameRow').classList.toggle('hidden',r!=='pharmacy');
+}
+function doSignup(){
+  const f=document.getElementById('su_first').value.trim();
+  const l=document.getElementById('su_last').value.trim();
+  const email=document.getElementById('su_email').value.trim();
+  const pass=document.getElementById('su_pass').value;
+  const pass2=document.getElementById('su_pass2').value;
+  const phone=document.getElementById('su_phone').value.trim();
+  const phname=document.getElementById('su_phname').value.trim();
+  const err=document.getElementById('signupErr');
+  if(!f||!l||!email||!pass){err.textContent='Please fill all required fields.';err.classList.remove('hidden');return;}
+  if(pass!==pass2){err.textContent='Passwords do not match.';err.classList.remove('hidden');return;}
+  if(pass.length<6){err.textContent='Password must be at least 6 characters.';err.classList.remove('hidden');return;}
+  if(DB.users.find(x=>x.email===email)){err.textContent='An account already exists with this email.';err.classList.remove('hidden');return;}
+  if(S.signupRole==='pharmacy'&&!phname){err.textContent='Please enter your pharmacy name.';err.classList.remove('hidden');return;}
+  err.classList.add('hidden');
+  const newUser={id:DB.users.length+1,email,pass,name:f+' '+l,phone,role:S.signupRole};
+  if(S.signupRole==='pharmacy'){
+    const newPh={id:DB.pharmacies.length+1,name:phname,icon:'🏥',discount:5,rating:0,ordersCount:0,status:'pending',delivery:'Contact pharmacy',time:'TBD',tagline:'New pharmacy',phone,address:'',stock:[]};
+    DB.pharmacies.push(newPh);
+    newUser.pharmacyId=newPh.id;
+  }
+  DB.users.push(newUser);
+  S.user=newUser;
+  if(S.signupRole==='pharmacy') goto('pharmacy');
+  else goto('home');
+}
+function doLogout(){S.user=null;goto('home');}
+
+// ============================================================
+// INQUIRY FLOW
+// ============================================================
+function renderInquiryStep(){
+  const el=document.getElementById('inqSteps');
+  const step=S.inquiry.step;
+  // Update step indicators
+  for(let i=1;i<=5;i++){
+    const ci=document.getElementById('si'+i);
+    const sc=document.getElementById('sc'+i);
+    const sl=document.getElementById('sl'+i);
+    if(!ci) continue;
+    ci.className='step-item'+(i<step?' done':i===step?' act':'');
+    sc.textContent=i<step?'✓':String(i);
+    if(sl) sl.className='step-line'+(i<step?' done':'');
+  }
+  if(step===1) el.innerHTML=renderStep1();
+  else if(step===2) el.innerHTML=renderStep2();
+  else if(step===3) el.innerHTML=renderStep3();
+  else if(step===4) el.innerHTML=renderStep4();
+  else if(step===5) el.innerHTML=renderStep5();
+  else if(step===6) el.innerHTML=renderStepSuccess();
+  bindStepEvents(step);
+}
+
+// STEP 1 — Upload
+function renderStep1(){return `
+<div class="card mb-16">
+  <div class="font-b" style="font-size:18px;color:var(--gd);margin-bottom:6px">📋 Upload Your Prescription</div>
+  <p class="text-muted text-sm mb-16">Upload a photo of your doctor's prescription. Our AI will read all details automatically. You can also fill in manually.</p>
+  <div class="alert alert-info mb-16">📸 <strong>Tip:</strong> Ensure the prescription is well-lit and text is clearly visible. Works with handwritten and printed prescriptions.</div>
+  <div class="upload-area" id="uploadArea" onclick="document.getElementById('rxFile').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+    <input type="file" id="rxFile" accept="image/*,.pdf" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" onchange="handleFileSelect(this)">
+    <div id="uploadAreaContent">
+      <div class="ui">📋</div>
+      <h3>Tap to upload your prescription</h3>
+      <p>Supports JPG, PNG, PDF — AI reads all text automatically</p>
+      <p style="margin-top:10px;font-size:12px;color:var(--t3)">Or drag & drop here</p>
+    </div>
+  </div>
+  <div id="aiStatus" class="hidden" style="margin-top:14px"></div>
+</div>
+<div class="card">
+  <div class="font-b" style="font-size:15px;color:var(--gd);margin-bottom:14px">✏️ Or Enter Prescription Manually</div>
+  <div class="frow mb-16">
+    <div class="fg"><label>Patient Name *</label><input type="text" id="m_name" placeholder="Full name" value="${S.inquiry.patientName}"></div>
+    <div class="fg"><label>Patient Age *</label><input type="number" id="m_age" placeholder="Age" value="${S.inquiry.patientAge}" min="1" max="120"></div>
+    <div class="fg"><label>Doctor Name</label><input type="text" id="m_doc" placeholder="Dr. Name" value="${S.inquiry.doctorName}"></div>
+    <div class="fg"><label>Prescription Date</label><input type="date" id="m_date" value="${S.inquiry.rxDate||new Date().toISOString().split('T')[0]}"></div>
+    <div class="fg span2"><label>Diagnosis / Doctor Notes</label><textarea id="m_notes" placeholder="e.g. Type 2 diabetes, BP management...">${S.inquiry.notes}</textarea></div>
+  </div>
+  <div class="font-b text-sm" style="color:var(--gd);margin-bottom:10px">Medicines</div>
+  <div id="medList">${renderMedListManual()}</div>
+  <button class="btn btn-light btn-sm mt-12" onclick="addMedRow()">+ Add Medicine</button>
+  <div class="sep"></div>
+  <div class="flex gap-12" style="flex-wrap:wrap">
+    <div class="fg" style="flex:1;min-width:160px"><label>Days of Supply</label>
+      <select id="m_days">
+        ${['7','14','30','60','90'].map(d=>`<option value="${d}"${S.inquiry.days===d?' selected':''}>${d} days</option>`).join('')}
+      </select>
+    </div>
+    <div class="fg" style="flex:1;min-width:160px"><label>Delivery Preference</label>
+      <select id="m_del">
+        <option value="Home Delivery"${S.inquiry.delivery==='Home Delivery'?' selected':''}>Home Delivery</option>
+        <option value="Pickup"${S.inquiry.delivery==='Pickup'?' selected':''}>Pickup from Pharmacy</option>
+      </select>
+    </div>
+  </div>
+  <div class="mt-20">
+    <button class="btn btn-g btn-lg" onclick="saveStep1()">Continue to Select Pharmacies →</button>
+  </div>
+</div>`;}
+
+function renderMedListManual(){
+  if(!S.inquiry.meds.length) return `<div style="font-size:13px;color:var(--t3);padding:10px 0">No medicines added yet. Add below or upload prescription.</div>`;
+  return `<table class="mtable">
+    <thead><tr><th>Medicine Name</th><th>Dosage</th><th>Duration</th><th>Qty</th><th>Type</th><th></th></tr></thead>
+    <tbody>${S.inquiry.meds.map((m,i)=>`
+      <tr>
+        <td><input type="text" value="${m.name}" onchange="updMed(${i},'name',this.value)" style="min-width:150px"></td>
+        <td><input type="text" value="${m.dosage}" onchange="updMed(${i},'dosage',this.value)" style="width:85px"></td>
+        <td><input type="text" value="${m.duration}" onchange="updMed(${i},'duration',this.value)" style="width:85px"></td>
+        <td><input type="number" value="${m.qty}" onchange="updMed(${i},'qty',+this.value)" style="width:60px" min="1"></td>
+        <td><select onchange="updMed(${i},'type',this.value)"><option${m.type==='Rx'?' selected':''}>Rx</option><option${m.type==='OTC'?' selected':''}>OTC</option></select></td>
+        <td><button class="btn btn-sm" style="color:var(--red);padding:4px 8px" onclick="removeMed(${i})">✕</button></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;}
+
+function addMedRow(){
+  S.inquiry.meds.push({name:'',dosage:'',duration:'30 days',qty:30,type:'Rx'});
+  document.getElementById('medList').innerHTML=renderMedListManual();
+}
+function removeMed(i){S.inquiry.meds.splice(i,1);document.getElementById('medList').innerHTML=renderMedListManual();}
+function updMed(i,k,v){S.inquiry.meds[i][k]=v;}
+
+function saveStep1(){
+  const name=document.getElementById('m_name').value.trim();
+  const age=document.getElementById('m_age').value.trim();
+  if(!name){document.getElementById('m_name').classList.add('err');document.getElementById('m_name').focus();showToast('Please enter patient name','err');return;}
+  document.getElementById('m_name').classList.remove('err');
+  if(!S.inquiry.meds.length||S.inquiry.meds.every(m=>!m.name.trim())){showToast('Please add at least one medicine','err');return;}
+  const validMeds=S.inquiry.meds.filter(m=>m.name.trim());
+  S.inquiry.patientName=name;
+  S.inquiry.patientAge=age;
+  S.inquiry.doctorName=document.getElementById('m_doc').value.trim();
+  S.inquiry.rxDate=document.getElementById('m_date').value;
+  S.inquiry.notes=document.getElementById('m_notes').value.trim();
+  S.inquiry.meds=validMeds;
+  S.inquiry.days=document.getElementById('m_days').value;
+  S.inquiry.delivery=document.getElementById('m_del').value;
+  S.inquiry.step=3;
+  renderInquiryStep();
+}
+
+function handleFileSelect(input){
+  if(!input.files||!input.files[0]) return;
+  processFile(input.files[0]);
+}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.remove('drag');
+  if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+}
+function processFile(file){
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    S.inquiry.fileDataUrl=ev.target.result;
+    S.inquiry.file=file;
+    // Show thumbnail
+    const ua=document.getElementById('uploadAreaContent');
+    if(file.type.startsWith('image/')){
+      ua.innerHTML=`<img src="${ev.target.result}" class="rx-preview-img" alt="Prescription"><p style="margin-top:8px;font-size:13px;color:var(--g);font-weight:600">✅ ${file.name} uploaded</p>`;
+    } else {
+      ua.innerHTML=`<div style="font-size:48px">📄</div><p style="font-size:13px;color:var(--g);font-weight:600">✅ ${file.name} uploaded</p>`;
+    }
+    // Show AI reading status
+    const aiDiv=document.getElementById('aiStatus');
+    aiDiv.classList.remove('hidden');
+    aiDiv.innerHTML=`<div class="ai-reading"><div class="spin"></div>AI is reading your prescription — please wait...</div>`;
+    // Call real AI API
+    readPrescriptionWithAI(ev.target.result, file.type);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function readPrescriptionWithAI(dataUrl, mimeType){
+  const aiDiv=document.getElementById('aiStatus');
+  try{
+    const base64=dataUrl.split(',')[1];
+    const isImage=mimeType.startsWith('image/');
+    const validMime=['image/jpeg','image/png','image/gif','image/webp'].includes(mimeType)?mimeType:'image/jpeg';
+    const messages=isImage?[{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:validMime,data:base64}},
+      {type:'text',text:`You are a medical prescription reader. Extract information from this prescription image.
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no extra text):
+{
+  "patientName": "full patient name or empty string",
+  "patientAge": "age as number string or empty string",
+  "doctorName": "doctor name or empty string",
+  "rxDate": "date in YYYY-MM-DD format or today's date",
+  "notes": "diagnosis or instructions or empty string",
+  "medicines": [
+    {"name": "medicine name with strength", "dosage": "dosage like 500mg", "duration": "like 30 days", "qty": 30, "type": "Rx or OTC"}
+  ]
+}
+
+If you cannot read clearly, make reasonable assumptions. Always return valid JSON.`}
+    ]}]:[{role:'user',content:`Extract prescription details and return JSON with: patientName, patientAge, doctorName, rxDate (YYYY-MM-DD), notes, medicines array (each: name, dosage, duration, qty number, type Rx/OTC). Return only JSON.`}];
+    
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages})
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content.map(c=>c.text||'').join('');
+    const clean=text.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    // Populate form with extracted data
+    S.inquiry.patientName=parsed.patientName||'';
+    S.inquiry.patientAge=parsed.patientAge||'';
+    S.inquiry.doctorName=parsed.doctorName||'';
+    S.inquiry.rxDate=parsed.rxDate||new Date().toISOString().split('T')[0];
+    S.inquiry.notes=parsed.notes||'';
+    S.inquiry.meds=(parsed.medicines||[]).map(m=>({name:m.name||'',dosage:m.dosage||'',duration:m.duration||'30 days',qty:Number(m.qty)||30,type:m.type||'Rx'}));
+    aiDiv.innerHTML=`<div class="alert alert-success">✅ AI successfully read your prescription! Details auto-filled below. Please review and confirm.</div>`;
+    // Update form fields
+    const setVal=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
+    setVal('m_name',S.inquiry.patientName);
+    setVal('m_age',S.inquiry.patientAge);
+    setVal('m_doc',S.inquiry.doctorName);
+    setVal('m_date',S.inquiry.rxDate);
+    setVal('m_notes',S.inquiry.notes);
+    document.getElementById('medList').innerHTML=renderMedListManual();
+  }catch(err){
+    aiDiv.innerHTML=`<div class="alert alert-warn">⚠️ AI could not read prescription automatically (${err.message||'error'}). Please fill in the details manually below.</div>`;
+  }
+}
+
+// STEP 2 skipped (merged into step 1)
+
+// STEP 3 — Select Pharmacies
+function renderStep3(){
+  const active=DB.pharmacies.filter(p=>p.status==='active');
+  return `<div class="card">
+    <div class="font-b" style="font-size:18px;color:var(--gd);margin-bottom:6px">🏪 Select Pharmacies</div>
+    <p class="text-muted text-sm mb-16">Choose pharmacies to send your inquiry to. Selecting all gives best comparison.</p>
+    <div class="alert alert-success mb-16">✅ Prescription confirmed — ${S.inquiry.meds.length} medicine(s) for ${S.inquiry.patientName}. Select pharmacies below.</div>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <button class="btn btn-light btn-sm" onclick="selAllPharm()">Select All</button>
+      <button class="btn btn-sm btn-outline" onclick="deselAllPharm()">Deselect All</button>
+    </div>
+    <div class="p-grid" id="pharmGrid">
+      ${active.map(p=>`
+        <div class="p-card${S.inquiry.selectedPharmacies.has(p.id)?' sel':''}" id="pcard_${p.id}" onclick="togglePharm(${p.id})">
+          <div class="p-icon">${p.icon}</div>
+          <div class="p-name">${p.name}</div>
+          <div class="p-rating">★ ${p.rating||'New'} · ${p.ordersCount} orders</div>
+          <div class="p-meta">${p.tagline}<br>🚚 ${p.delivery} · ⏱ ${p.time}</div>
+          <div class="p-disc">🏷️ ${p.discount}% OFF</div>
+        </div>`).join('')}
+    </div>
+    <div class="mt-20 flex gap-12" style="flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="S.inquiry.step=1;renderInquiryStep()">← Back</button>
+      <button class="btn btn-g btn-lg" onclick="sendInquiry()">📤 Send Inquiry →</button>
+    </div>
+  </div>`;}
+
+function togglePharm(id){
+  if(S.inquiry.selectedPharmacies.has(id)) S.inquiry.selectedPharmacies.delete(id);
+  else S.inquiry.selectedPharmacies.add(id);
+  const card=document.getElementById('pcard_'+id);
+  if(card) card.classList.toggle('sel',S.inquiry.selectedPharmacies.has(id));
+}
+function selAllPharm(){DB.pharmacies.filter(p=>p.status==='active').forEach(p=>S.inquiry.selectedPharmacies.add(p.id));document.querySelectorAll('.p-card').forEach(c=>c.classList.add('sel'));}
+function deselAllPharm(){S.inquiry.selectedPharmacies.clear();document.querySelectorAll('.p-card').forEach(c=>c.classList.remove('sel'));}
+
+function sendInquiry(){
+  if(!S.inquiry.selectedPharmacies.size){showToast('Select at least one pharmacy','err');return;}
+  // Create inquiry record
+  const inq={
+    id:'INQ-'+String(++DB.inquiryIdCounter).padStart(4,'0'),
+    userId:S.user.id,patientName:S.inquiry.patientName,
+    meds:[...S.inquiry.meds],pharmacyIds:[...S.inquiry.selectedPharmacies],
+    status:'pending',createdAt:new Date().toISOString(),quotes:{},days:S.inquiry.days,delivery:S.inquiry.delivery
+  };
+  DB.inquiries.push(inq);
+  S.inquiry.currentInquiryId=inq.id;
+  S.inquiry.step=4;
+  // Generate quotes
+  generateQuotes();
+  renderInquiryStep();
+}
+
+function generateQuotes(){
+  const sel=[...S.inquiry.selectedPharmacies];
+  S.inquiry.quotes=[];
+  sel.forEach(pid=>{
+    const ph=DB.pharmacies.find(p=>p.id===pid);
+    if(!ph) return;
+    const items=S.inquiry.meds.map(m=>{
+      const stockItem=ph.stock.find(s=>s.name.toLowerCase().includes(m.name.toLowerCase().split(' ')[0]));
+      const mrp=stockItem?stockItem.mrp:(35+Math.round(Math.random()*100));
+      const avail=stockItem?stockItem.available:Math.random()>0.1;
+      const discPrice=Math.round(mrp*(1-ph.discount/100));
+      return {name:m.name,qty:m.qty,mrp,discPrice,available:avail};
+    });
+    const allAvail=items.every(i=>i.available);
+    const partialAvail=items.some(i=>i.available);
+    const total=items.filter(i=>i.available).reduce((s,i)=>s+i.discPrice,0);
+    const origTotal=items.filter(i=>i.available).reduce((s,i)=>s+i.mrp,0);
+    S.inquiry.quotes.push({pharmacyId:pid,pharmacy:ph,items,total,origTotal,allAvail,partialAvail,responseTime:'Just now'});
+  });
+  S.inquiry.quotes.sort((a,b)=>b.allAvail-a.allAvail||a.total-b.total);
+}
+
+// STEP 4 — Compare Quotes
+function renderStep4(){
+  const best=S.inquiry.quotes.find(q=>q.allAvail)||S.inquiry.quotes[0];
+  return `<div>
+    <div class="card mb-16">
+      <div class="font-b" style="font-size:18px;color:var(--gd);margin-bottom:6px">💰 Compare Pharmacy Quotes</div>
+      <p class="text-muted text-sm mb-16">Quotes from all selected pharmacies. Best deal highlighted. You can choose any pharmacy.</p>
+      <div class="alert alert-info mb-0">💡 Prices shown after applying pharmacy discount. "Unavailable" items are excluded from total.</div>
+    </div>
+    ${S.inquiry.quotes.map((q,i)=>{
+      const isBest=q===best;
+      return `<div class="q-card${isBest?' best':''}">
+        <div class="q-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="q-name">${q.pharmacy.icon} ${q.pharmacy.name}</div>
+              ${isBest?'<span class="badge badge-g">🏆 Best Deal</span>':''}
+              ${q.allAvail?'<span class="badge badge-g">All Available</span>':q.partialAvail?'<span class="badge badge-y">Partial Stock</span>':'<span class="badge badge-r">Out of Stock</span>'}
+            </div>
+            <div class="text-sm text-muted mt-8">${q.pharmacy.delivery} · ⏱ ${q.pharmacy.time} · ★ ${q.pharmacy.rating}</div>
+          </div>
+          <div class="q-total-box">
+            <div class="q-orig">₹${q.origTotal} original</div>
+            <div class="q-price">₹${q.total}</div>
+            <div class="q-save">Save ₹${q.origTotal-q.total}</div>
+          </div>
+        </div>
+        <table class="q-items">
+          <thead><tr><th style="padding:6px 10px;background:var(--bg);font-size:12px;color:var(--t2);font-weight:600">Medicine</th><th style="padding:6px 10px;background:var(--bg);font-size:12px;color:var(--t2);font-weight:600">MRP</th><th style="padding:6px 10px;background:var(--bg);font-size:12px;color:var(--t2);font-weight:600;text-align:right">After Discount</th><th style="padding:6px 10px;background:var(--bg);font-size:12px;color:var(--t2);font-weight:600">Status</th></tr></thead>
+          <tbody>${q.items.map(item=>`
+            <tr>
+              <td>${item.name} (Qty: ${item.qty})</td>
+              <td style="text-decoration:line-through;color:var(--t3)">₹${item.mrp}</td>
+              <td style="text-align:right;font-weight:700;color:var(--g)">₹${item.discPrice}</td>
+              <td>${item.available?'<span class="badge badge-g">In Stock</span>':'<span class="badge badge-r">Unavailable</span>'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-g btn-sm" onclick="selectQuote(${i})">Order from ${q.pharmacy.name} →</button>
+        </div>
+      </div>`}).join('')}
+    <div class="flex gap-12 mt-16">
+      <button class="btn btn-outline" onclick="S.inquiry.step=3;renderInquiryStep()">← Back</button>
+    </div>
+  </div>`;}
+
+function selectQuote(i){
+  S.inquiry.chosenQuote=S.inquiry.quotes[i];
+  S.inquiry.step=5;
+  renderInquiryStep();
+}
+
+// STEP 5 — Order & Payment
+function renderStep5(){
+  const q=S.inquiry.chosenQuote;
+  if(!q) return '<p>No quote selected</p>';
+  return `<div class="grid2">
+    <div>
+      <div class="card mb-16">
+        <div class="font-b" style="font-size:16px;color:var(--gd);margin-bottom:14px">📦 Order Summary</div>
+        <div class="flex j-between items-c mb-12">
+          <span class="text-muted text-sm">Pharmacy</span>
+          <span class="font-b">${q.pharmacy.icon} ${q.pharmacy.name}</span>
+        </div>
+        <div class="flex j-between items-c mb-12">
+          <span class="text-muted text-sm">Patient</span>
+          <span class="font-b">${S.inquiry.patientName}</span>
+        </div>
+        <div class="sep"></div>
+        ${q.items.filter(i=>i.available).map(it=>`
+          <div class="flex j-between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--bdr)">
+            <span>${it.name} (×${it.qty})</span>
+            <span class="font-b">₹${it.discPrice}</span>
+          </div>`).join('')}
+        <div class="sep"></div>
+        <div class="flex j-between"><span class="text-muted text-sm">Original Total</span><span style="text-decoration:line-through;color:var(--t3)">₹${q.origTotal}</span></div>
+        <div class="flex j-between"><span class="text-muted text-sm">${q.pharmacy.discount}% Discount</span><span style="color:#16a34a;font-weight:600">−₹${q.origTotal-q.total}</span></div>
+        <div class="flex j-between mt-8"><span class="font-b" style="font-size:16px">Total</span><span class="font-b" style="font-size:22px;color:var(--g)">₹${q.total}</span></div>
+        <div class="flex j-between mt-8"><span class="text-muted text-sm">Delivery (${S.inquiry.delivery})</span><span style="color:#16a34a;font-weight:600">${q.pharmacy.delivery.toLowerCase().includes('free')?'Free':'₹30'}</span></div>
+      </div>
+      <div class="card">
+        <div class="font-b" style="font-size:16px;color:var(--gd);margin-bottom:14px">🚚 Delivery Details</div>
+        <div class="fg mb-12"><label>Full Address *</label><textarea id="ord_addr" rows="3" placeholder="Door No., Street, Area, City, PIN Code">${S.user?DB.users.find(u=>u.id===S.user.id)?'':'' :''}</textarea></div>
+        <div class="fg mb-12"><label>Phone Number *</label><input type="tel" id="ord_phone" placeholder="+91 99999 00000" value="${S.user?S.user.phone||'':''}"></div>
+        <div class="fg mb-0"><label>Delivery Speed</label>
+          <select id="ord_speed">
+            <option value="standard">Standard (2–3 hrs) — Free</option>
+            <option value="express">Express (1 hr) — ₹40</option>
+            <option value="sameday">Same Day Evening — ₹20</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="font-b" style="font-size:16px;color:var(--gd);margin-bottom:14px">💳 Payment Method</div>
+        <div class="pay-opts" id="payOpts">
+          <div class="pay-opt sel" onclick="selectPay('upi',this)">
+            <div class="pay-opt-icon">📱</div>
+            <div><div class="pay-opt-name">UPI / QR</div><div class="pay-opt-desc">GPay, PhonePe, BHIM</div></div>
+          </div>
+          <div class="pay-opt" onclick="selectPay('cod',this)">
+            <div class="pay-opt-icon">💵</div>
+            <div><div class="pay-opt-name">Cash on Delivery</div><div class="pay-opt-desc">Pay when delivered</div></div>
+          </div>
+          <div class="pay-opt" onclick="selectPay('card',this)">
+            <div class="pay-opt-icon">💳</div>
+            <div><div class="pay-opt-name">Debit / Credit Card</div><div class="pay-opt-desc">All cards accepted</div></div>
+          </div>
+          <div class="pay-opt" onclick="selectPay('netbanking',this)">
+            <div class="pay-opt-icon">🏦</div>
+            <div><div class="pay-opt-name">Net Banking</div><div class="pay-opt-desc">All major banks</div></div>
+          </div>
+        </div>
+        <div id="payDetails" style="margin-top:14px"></div>
+        <div class="sep"></div>
+        <div class="flex j-between items-c mb-12">
+          <span class="font-b" style="font-size:16px">Amount to Pay</span>
+          <span class="font-b" style="font-size:24px;color:var(--g)">₹${q.total}</span>
+        </div>
+        <button class="btn btn-g w100 btn-lg" onclick="placeOrder()">✅ Place Order Now</button>
+        <p class="text-xs text-muted mt-8" style="text-align:center">🔒 Secured by MedPlus. Your data is safe.</p>
+      </div>
+    </div>
+  </div>
+  <div class="mt-16">
+    <button class="btn btn-outline" onclick="S.inquiry.step=4;renderInquiryStep()">← Back to Quotes</button>
+  </div>`;
+}
+
+function selectPay(method, el){
+  S.inquiry.chosenPayment=method;
+  document.querySelectorAll('.pay-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  const det=document.getElementById('payDetails');
+  if(method==='upi'){
+    det.innerHTML=`<div class="upi-box">
+      <div class="upi-qr">📱</div>
+      <div style="font-size:14px;font-weight:600;color:var(--gd)">Scan QR to Pay</div>
+      <div style="font-size:13px;color:var(--t2);margin-top:4px">UPI ID: medplus@upi</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:4px">Or enter UPI ID manually</div>
+      <input type="text" id="upiId" placeholder="yourname@bankname" style="margin-top:10px;max-width:240px">
+    </div>`;}
+  else if(method==='cod'){
+    det.innerHTML=`<div class="cod-box">💵 You will pay ₹${S.inquiry.chosenQuote.total} in cash when your medicines are delivered. Keep exact change ready.</div>`;}
+  else if(method==='card'){
+    det.innerHTML=`<div class="frow" style="margin-top:0">
+      <div class="fg span2"><label>Card Number</label><input placeholder="1234 5678 9012 3456" maxlength="19"></div>
+      <div class="fg"><label>Expiry (MM/YY)</label><input placeholder="12/27" maxlength="5"></div>
+      <div class="fg"><label>CVV</label><input type="password" placeholder="•••" maxlength="3"></div>
+      <div class="fg span2"><label>Name on Card</label><input placeholder="RAVI KUMAR"></div>
+    </div>`;}
+  else if(method==='netbanking'){
+    det.innerHTML=`<div class="fg mt-8"><label>Select Your Bank</label>
+      <select>
+        <option>SBI — State Bank of India</option>
+        <option>HDFC Bank</option>
+        <option>ICICI Bank</option>
+        <option>Axis Bank</option>
+        <option>Kotak Mahindra Bank</option>
+        <option>Punjab National Bank</option>
+        <option>Bank of Baroda</option>
+        <option>Other Bank</option>
+      </select>
+    </div>`;}
+}
+
+function placeOrder(){
+  const addr=document.getElementById('ord_addr')?.value.trim();
+  const phone=document.getElementById('ord_phone')?.value.trim();
+  const speed=document.getElementById('ord_speed')?.value;
+  if(!addr){showToast('Please enter your delivery address','err');document.getElementById('ord_addr')?.focus();return;}
+  if(!phone){showToast('Please enter your phone number','err');document.getElementById('ord_phone')?.focus();return;}
+  if(!S.inquiry.chosenPayment){S.inquiry.chosenPayment='upi';}
+  const orderId='MP-'+String(++DB.orderIdCounter).padStart(5,'0');
+  const order={
+    id:orderId,userId:S.user.id,
+    pharmacy:S.inquiry.chosenQuote.pharmacy.name,
+    pharmacyId:S.inquiry.chosenQuote.pharmacyId,
+    meds:[...S.inquiry.meds],total:S.inquiry.chosenQuote.total,
+    origTotal:S.inquiry.chosenQuote.origTotal,
+    discount:S.inquiry.chosenQuote.pharmacy.discount,
+    address:addr,phone,speed,
+    payment:S.inquiry.chosenPayment,
+    status:'Confirmed',deliveryStatus:'Confirmed',
+    date:new Date().toLocaleDateString('en-IN'),
+    createdAt:new Date().toISOString(),
+    inquiryId:S.inquiry.currentInquiryId||null,
+    patientName:S.inquiry.patientName,
+  };
+  DB.orders.push(order);
+  // Update inquiry status
+  const inq=DB.inquiries.find(i=>i.id===S.inquiry.currentInquiryId);
+  if(inq){inq.status='ordered';inq.orderId=orderId;}
+  S.inquiry.step=6;
+  S.inquiry.lastOrderId=orderId;
+  renderInquiryStep();
+}
+
+function renderStepSuccess(){
+  const oid=S.inquiry.lastOrderId;
+  return `<div style="text-align:center;padding:40px 20px">
+    <div style="font-size:68px;margin-bottom:12px">🎉</div>
+    <h2 style="font-size:30px;font-weight:800;color:var(--gd);margin-bottom:8px">Order Placed!</h2>
+    <p style="color:var(--t2);margin-bottom:24px;font-size:16px">Your medicines are confirmed. Track your delivery below.</p>
+    <div class="card" style="max-width:480px;margin:0 auto 24px;text-align:left">
+      <div class="flex j-between items-c mb-16">
+        <div><div class="text-xs text-muted">Order ID</div><div style="font-size:22px;font-weight:800;color:var(--gd)">#${oid}</div></div>
+        <span class="badge badge-g">✅ Confirmed</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot done"></div><div class="tl-text"><div class="ev">Order Confirmed</div><div class="ti">Just now</div></div></div>
+        <div class="tl-item"><div class="tl-dot act"></div><div class="tl-text"><div class="ev">Pharmacy Preparing</div><div class="ti">Est. 15–20 min</div></div></div>
+        <div class="tl-item"><div class="tl-dot wait"></div><div class="tl-text"><div class="ev" style="color:var(--t3)">Out for Delivery</div><div class="ti">Est. 45–60 min</div></div></div>
+        <div class="tl-item"><div class="tl-dot wait"></div><div class="tl-text"><div class="ev" style="color:var(--t3)">Delivered</div><div class="ti">Est. 1.5–2 hrs</div></div></div>
+      </div>
+      <div class="flex j-between items-c" style="background:var(--gl);border-radius:9px;padding:12px">
+        <span class="text-sm">Total Paid</span>
+        <span style="font-size:20px;font-weight:800;color:var(--g)">₹${S.inquiry.chosenQuote?.total||'—'}</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-g btn-lg" onclick="goto('orders')">View My Orders</button>
+      <button class="btn btn-outline btn-lg" onclick="goto('inquiry')">New Inquiry</button>
+    </div>
+  </div>`;}
+
+function bindStepEvents(step){
+  if(step===5) selectPay('upi',document.querySelector('.pay-opt'));
+}
+
+// ============================================================
+// ORDERS
+// ============================================================
+function filterTab(el,filter){
+  document.querySelectorAll('#pg-orders .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');S.ordersFilter=filter;renderOrders();
+}
+function renderOrders(){
+  const el=document.getElementById('ordersList');if(!el) return;
+  const userOrders=DB.orders.filter(o=>o.userId===S.user?.id);
+  let filtered=userOrders;
+  if(S.ordersFilter==='active') filtered=userOrders.filter(o=>o.status!=='Delivered');
+  if(S.ordersFilter==='delivered') filtered=userOrders.filter(o=>o.status==='Delivered');
+  if(!filtered.length){el.innerHTML=`<div class="empty-state"><div class="ei">📋</div><p>No orders found</p><button class="btn btn-g mt-16" onclick="goto('inquiry')">Make Your First Inquiry</button></div>`;return;}
+  el.innerHTML=filtered.map(o=>`
+    <div class="card mb-12" style="cursor:pointer" onclick="showOrderDetail('${o.id}')">
+      <div class="flex j-between items-c mb-12">
+        <div>
+          <div class="text-xs text-muted">${o.date}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--gd)">#${o.id}</div>
+          <div class="text-sm text-muted">${o.pharmacy} · ${o.meds.length} medicine(s) · Patient: ${o.patientName}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:22px;font-weight:800;color:var(--g)">₹${o.total}</div>
+          <span class="badge ${o.status==='Delivered'?'badge-g':o.status==='Cancelled'?'badge-r':'badge-y'}">${o.status}</span>
+        </div>
+      </div>
+      <div class="text-sm text-muted">🚚 ${o.address} · 💳 ${o.payment?.toUpperCase()}</div>
+    </div>`).join('');}
+
+function showOrderDetail(oid){
+  const o=DB.orders.find(x=>x.id===oid);if(!o) return;
+  document.getElementById('orderDetailContent').innerHTML=`
+    <h3 style="font-size:20px;font-weight:700;color:var(--gd);margin-bottom:16px">Order #${o.id}</h3>
+    <div class="grid2 mb-16">
+      <div><div class="text-xs text-muted">Patient</div><div class="font-b">${o.patientName}</div></div>
+      <div><div class="text-xs text-muted">Pharmacy</div><div class="font-b">${o.pharmacy}</div></div>
+      <div><div class="text-xs text-muted">Date</div><div class="font-b">${o.date}</div></div>
+      <div><div class="text-xs text-muted">Payment</div><div class="font-b">${o.payment?.toUpperCase()}</div></div>
+      <div class="span2"><div class="text-xs text-muted">Delivery Address</div><div class="font-b">${o.address}</div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="font-b text-sm mb-8" style="color:var(--gd)">Medicines</div>
+    ${o.meds.map(m=>`<div class="flex j-between" style="font-size:14px;padding:6px 0;border-bottom:1px solid var(--bdr)"><span>${m.name} (×${m.qty})</span><span class="font-b">₹${m.qty*2}×${Math.round(o.total/o.meds.length)}</span></div>`).join('')}
+    <div class="flex j-between mt-12"><span class="font-b">Total Paid</span><span style="font-size:20px;font-weight:800;color:var(--g)">₹${o.total}</span></div>
+    <div class="sep"></div>
+    <div class="font-b text-sm mb-12" style="color:var(--gd)">Delivery Timeline</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot done"></div><div class="tl-text"><div class="ev">Order Confirmed</div><div class="ti">${o.date}</div></div></div>
+      <div class="tl-item"><div class="tl-dot ${o.status!=='Confirmed'?'done':'act'}"></div><div class="tl-text"><div class="ev">Preparing</div></div></div>
+      <div class="tl-item"><div class="tl-dot ${o.status==='Out for Delivery'||o.status==='Delivered'?'done':'wait'}"></div><div class="tl-text"><div class="ev" style="${o.status!=='Out for Delivery'&&o.status!=='Delivered'?'color:var(--t3)':''}">Out for Delivery</div></div></div>
+      <div class="tl-item"><div class="tl-dot ${o.status==='Delivered'?'done':'wait'}"></div><div class="tl-text"><div class="ev" style="${o.status!=='Delivered'?'color:var(--t3)':''}">Delivered</div></div></div>
+    </div>`;
+  openModal('orderDetailModal');
+}
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+function showAdminPanel(panel,el){
+  S.adminPanel=panel;
+  document.querySelectorAll('#adminSidebar .sb-item').forEach(i=>i.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderAdminMain();
+}
+function renderAdminMain(){
+  const el=document.getElementById('adminMain');if(!el) return;
+  const p=S.adminPanel;
+  if(p==='dashboard') el.innerHTML=renderAdminDashboard();
+  else if(p==='pharmacies') el.innerHTML=renderAdminPharmacies();
+  else if(p==='users') el.innerHTML=renderAdminUsers();
+  else if(p==='inquiries') el.innerHTML=renderAdminInquiries();
+  else if(p==='orders') el.innerHTML=renderAdminOrders();
+  else if(p==='settings') el.innerHTML=renderAdminSettings();
+}
+function renderAdminDashboard(){
+  return `<div class="page-hdr"><div><h2>Dashboard</h2><p>System overview and key metrics</p></div><span class="badge badge-g">● Live</span></div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-n">${DB.users.filter(u=>u.role==='customer').length}</div><div class="stat-l">Total Users</div><div class="stat-c up">↑ 2 today</div></div>
+    <div class="stat-box"><div class="stat-n">${DB.pharmacies.filter(p=>p.status==='active').length}</div><div class="stat-l">Active Pharmacies</div></div>
+    <div class="stat-box"><div class="stat-n">${DB.inquiries.length}</div><div class="stat-l">Total Inquiries</div></div>
+    <div class="stat-box"><div class="stat-n">${DB.orders.length}</div><div class="stat-l">Orders Placed</div></div>
+    <div class="stat-box"><div class="stat-n">₹${DB.orders.reduce((s,o)=>s+o.total,0).toLocaleString()}</div><div class="stat-l">Revenue</div><div class="stat-c up">↑ this month</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="font-b mb-16">Recent Inquiries</div>
+      ${DB.inquiries.slice(-5).reverse().map(i=>`<div class="flex j-between items-c" style="padding:8px 0;border-bottom:1px solid var(--bdr)">
+        <div><div class="text-sm font-b">${i.id}</div><div class="text-xs text-muted">${i.patientName} · ${i.meds.length} meds</div></div>
+        <span class="badge ${i.status==='ordered'?'badge-g':'badge-y'}">${i.status}</span>
+      </div>`).join('')||'<div class="text-muted text-sm">No inquiries yet</div>'}
+    </div>
+    <div class="card"><div class="font-b mb-16">Pharmacy Performance</div>
+      ${DB.pharmacies.map(p=>`<div style="margin-bottom:12px">
+        <div class="flex j-between text-sm mb-8"><span>${p.name}</span><span class="font-b col-g">${p.ordersCount} orders</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,p.ordersCount/6)}%"></div></div>
+      </div>`).join('')}
+    </div>
+  </div>`;}
+
+function renderAdminPharmacies(){
+  return `<div class="page-hdr"><div><h2>Pharmacies</h2><p>Manage all partner pharmacies</p></div>
+    <button class="btn btn-g btn-sm" onclick="openAddPharmModal()">+ Add Pharmacy</button></div>
+  <div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>Pharmacy</th><th>Discount</th><th>Orders</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${DB.pharmacies.map(p=>`
+      <tr><td><strong>${p.icon} ${p.name}</strong><div class="text-xs text-muted">${p.address||'—'}</div></td>
+      <td><span class="badge badge-y">${p.discount}% OFF</span></td>
+      <td>${p.ordersCount}</td>
+      <td>★ ${p.rating||'New'}</td>
+      <td><span class="badge ${p.status==='active'?'badge-g':p.status==='pending'?'badge-y':'badge-r'}">${p.status}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-light" onclick="adminTogglePharm(${p.id})">${p.status==='active'?'Deactivate':'Activate'}</button>
+        <button class="btn btn-sm" style="background:var(--redl);color:var(--red)" onclick="adminDeletePharm(${p.id})">Remove</button>
+      </td></tr>`).join('')}
+    </tbody>
+  </table></div>`;}
+
+function adminTogglePharm(id){const p=DB.pharmacies.find(x=>x.id===id);if(p)p.status=p.status==='active'?'inactive':'active';renderAdminMain();}
+function adminDeletePharm(id){if(!confirm('Remove this pharmacy?')) return;DB.pharmacies=DB.pharmacies.filter(p=>p.id!==id);renderAdminMain();}
+
+function openAddPharmModal(){
+  document.getElementById('addPharmContent').innerHTML=`
+    <div class="frow">
+      <div class="fg span2"><label>Pharmacy Name *</label><input id="ap_name" placeholder="e.g. Wellness Pharmacy"></div>
+      <div class="fg"><label>Discount %</label><input type="number" id="ap_disc" value="10" min="0" max="50"></div>
+      <div class="fg"><label>Phone</label><input type="tel" id="ap_phone" placeholder="+91 ..."></div>
+      <div class="fg span2"><label>Address</label><input id="ap_addr" placeholder="Full address"></div>
+      <div class="fg"><label>Delivery Info</label><input id="ap_del" value="Free delivery"></div>
+      <div class="fg"><label>Avg Delivery Time</label><input id="ap_time" value="1-2 hours"></div>
+    </div>
+    <div class="flex gap-8 mt-16">
+      <button class="btn btn-g" onclick="saveNewPharm()">Add Pharmacy</button>
+      <button class="btn btn-outline" onclick="closeModal('addPharmModal')">Cancel</button>
+    </div>`;
+  openModal('addPharmModal');
+}
+function saveNewPharm(){
+  const name=document.getElementById('ap_name').value.trim();
+  if(!name){showToast('Pharmacy name required','err');return;}
+  const icons=['🏥','💊','🌡️','⚕️','🩺'];
+  DB.pharmacies.push({
+    id:Date.now(),name,icon:icons[DB.pharmacies.length%icons.length],
+    discount:+document.getElementById('ap_disc').value||5,
+    rating:0,ordersCount:0,status:'active',
+    delivery:document.getElementById('ap_del').value||'Free delivery',
+    time:document.getElementById('ap_time').value||'1-2 hours',
+    tagline:'New partner pharmacy',
+    phone:document.getElementById('ap_phone').value,
+    address:document.getElementById('ap_addr').value,
+    stock:defaultMeds.map((m,i)=>({id:i+1,name:m,qty:50,mrp:60,available:true}))
+  });
+  closeModal('addPharmModal');
+  renderAdminMain();
+  showToast('Pharmacy added successfully','success');
+}
+
+function renderAdminUsers(){
+  const customers=DB.users.filter(u=>u.role==='customer');
+  return `<div class="page-hdr"><div><h2>Users</h2><p>${customers.length} registered customers</p></div></div>
+  <div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Actions</th></tr></thead>
+    <tbody>${DB.users.map(u=>`<tr>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.email}</td>
+      <td>${u.phone||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-b':u.role==='pharmacy'?'badge-y':'badge-g'}">${u.role}</span></td>
+      <td><button class="btn btn-sm" style="background:var(--redl);color:var(--red)" onclick="if(confirm('Remove user?'))DB.users=DB.users.filter(x=>x.id!=${u.id});renderAdminMain()">Remove</button></td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`;}
+
+function renderAdminInquiries(){
+  return `<div class="page-hdr"><div><h2>Inquiries</h2></div></div>
+  <div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>ID</th><th>Patient</th><th>Medicines</th><th>Pharmacies</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>${DB.inquiries.length?DB.inquiries.map(i=>`<tr>
+      <td><strong>${i.id}</strong></td>
+      <td>${i.patientName}</td>
+      <td>${i.meds.map(m=>m.name).join(', ')}</td>
+      <td>${i.pharmacyIds.map(pid=>DB.pharmacies.find(p=>p.id===pid)?.name||pid).join(', ')}</td>
+      <td><span class="badge ${i.status==='ordered'?'badge-g':'badge-y'}">${i.status}</span></td>
+      <td class="text-xs text-muted">${new Date(i.createdAt).toLocaleDateString('en-IN')}</td>
+    </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:24px">No inquiries yet</td></tr>'}
+    </tbody>
+  </table></div>`;}
+
+function renderAdminOrders(){
+  return `<div class="page-hdr"><div><h2>All Orders</h2></div></div>
+  <div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>Order ID</th><th>Patient</th><th>Pharmacy</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>${DB.orders.length?DB.orders.map(o=>`<tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${o.patientName}</td>
+      <td>${o.pharmacy}</td>
+      <td class="font-b col-g">₹${o.total}</td>
+      <td>${o.payment?.toUpperCase()}</td>
+      <td>
+        <select onchange="updateOrderStatus('${o.id}',this.value)" style="font-size:12px;padding:4px 8px">
+          ${['Confirmed','Preparing','Out for Delivery','Delivered','Cancelled'].map(s=>`<option${o.status===s?' selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:24px">No orders yet</td></tr>'}
+    </tbody>
+  </table></div>`;}
+
+function updateOrderStatus(id,status){const o=DB.orders.find(x=>x.id===id);if(o)o.status=status;}
+
+function renderAdminSettings(){
+  return `<div class="page-hdr"><div><h2>Settings</h2></div></div>
+  <div class="grid2">
+    <div class="card"><div class="font-b mb-16">AI Settings</div>
+      <div class="fg mb-12"><label>AI Model</label><select><option>claude-sonnet-4</option></select></div>
+      <div class="fg mb-12"><label>Confidence Threshold (%)</label><input type="number" value="80" min="50" max="99"></div>
+      <button class="btn btn-g btn-sm mt-8">Save</button>
+    </div>
+    <div class="card"><div class="font-b mb-16">Delivery Settings</div>
+      <div class="fg mb-12"><label>Express Delivery Charge (₹)</label><input type="number" value="40"></div>
+      <div class="fg mb-12"><label>Platform Commission (%)</label><input type="number" value="3" min="0" max="20"></div>
+      <button class="btn btn-g btn-sm mt-8">Save</button>
+    </div>
+  </div>`;}
+
+// ============================================================
+// PHARMACY OWNER PANEL
+// ============================================================
+function showPharmPanel(panel,el){
+  S.pharmPanel=panel;
+  document.querySelectorAll('#pg-pharmacy .sb-item').forEach(i=>i.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderPharmMain();
+}
+function renderPharmMain(){
+  const el=document.getElementById('pharmMain');if(!el) return;
+  const p=S.pharmPanel;
+  if(p==='dashboard') el.innerHTML=renderPharmDashboard();
+  else if(p==='stock') el.innerHTML=renderPharmStock();
+  else if(p==='inquiries') el.innerHTML=renderPharmInquiries();
+  else if(p==='orders') el.innerHTML=renderPharmOrders();
+  else if(p==='profile') el.innerHTML=renderPharmProfile();
+}
+
+function getMyPharmacy(){
+  if(!S.user||!S.user.pharmacyId) return null;
+  return DB.pharmacies.find(p=>p.id===S.user.pharmacyId);
+}
+
+function renderPharmDashboard(){
+  const ph=getMyPharmacy();
+  if(!ph) return '<div class="alert alert-warn">Pharmacy not found. Please contact admin.</div>';
+  const myOrders=DB.orders.filter(o=>o.pharmacyId===ph.id);
+  const pendingInq=DB.inquiries.filter(i=>i.pharmacyIds.includes(ph.id)&&i.status==='pending');
+  return `<div class="page-hdr"><div><h2>${ph.icon} ${ph.name}</h2><p>${ph.status==='active'?'🟢 Active':'🔴 Inactive'} · ${ph.discount}% discount</p></div></div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-n">${ph.stock.filter(s=>s.available).length}</div><div class="stat-l">Items In Stock</div></div>
+    <div class="stat-box"><div class="stat-n">${ph.stock.filter(s=>!s.available).length}</div><div class="stat-l">Out of Stock</div><div class="stat-c dn">Needs restock</div></div>
+    <div class="stat-box"><div class="stat-n">${pendingInq.length}</div><div class="stat-l">Pending Inquiries</div></div>
+    <div class="stat-box"><div class="stat-n">${myOrders.length}</div><div class="stat-l">Total Orders</div></div>
+    <div class="stat-box"><div class="stat-n">₹${myOrders.reduce((s,o)=>s+o.total,0)}</div><div class="stat-l">Revenue</div></div>
+  </div>
+  ${pendingInq.length?`<div class="alert alert-warn mb-16">📋 You have <strong>${pendingInq.length}</strong> pending inquiry(ies) waiting for your stock confirmation. <button class="btn btn-sm btn-light" onclick="showPharmPanel('inquiries',null)" style="margin-left:8px">View Inquiries →</button></div>`:''}
+  <div class="grid2">
+    <div class="card"><div class="font-b mb-12">Low Stock Alert</div>
+      ${ph.stock.filter(s=>s.qty<30).length?ph.stock.filter(s=>s.qty<30).map(s=>`
+        <div class="flex j-between items-c" style="padding:8px 0;border-bottom:1px solid var(--bdr)">
+          <span class="text-sm">${s.name}</span>
+          <div class="flex items-c gap-8"><span class="font-b" style="color:${s.qty<10?'var(--red)':'var(--yelw)'}">${s.qty} left</span><button class="btn btn-sm btn-light" onclick="openStockEdit(${s.id})">Restock</button></div>
+        </div>`).join(''):'<div class="text-sm text-muted">All items well stocked ✅</div>'}
+    </div>
+    <div class="card"><div class="font-b mb-12">Recent Orders</div>
+      ${myOrders.slice(-5).reverse().map(o=>`
+        <div class="flex j-between items-c" style="padding:8px 0;border-bottom:1px solid var(--bdr)">
+          <div><div class="text-sm font-b">#${o.id}</div><div class="text-xs text-muted">${o.patientName}</div></div>
+          <div class="text-right"><div class="font-b col-g">₹${o.total}</div><span class="badge ${o.status==='Delivered'?'badge-g':'badge-y'}" style="font-size:11px">${o.status}</span></div>
+        </div>`).join('')||'<div class="text-sm text-muted">No orders yet</div>'}
+    </div>
+  </div>`;}
+
+function renderPharmStock(){
+  const ph=getMyPharmacy();
+  if(!ph) return '<div class="alert alert-warn">Pharmacy not found.</div>';
+  return `<div class="page-hdr"><div><h2>Stock Manager</h2><p>Manage your medicine inventory</p></div>
+    <button class="btn btn-g btn-sm" onclick="openAddStockModal()">+ Add Medicine</button></div>
+  <div class="stock-grid">
+    ${ph.stock.map(s=>`
+      <div class="stock-card">
+        <div class="stock-name">${s.name}</div>
+        <div class="stock-qty">${s.qty}</div>
+        <div class="stock-price">MRP: ₹${s.mrp} · After ${ph.discount}% disc: ₹${Math.round(s.mrp*(1-ph.discount/100))}</div>
+        <div class="stock-status ${s.qty>30?'ok':s.qty>5?'low':'out'}">${s.available?(s.qty>30?'✅ In Stock':s.qty>5?'⚠️ Low Stock':'❌ Critical Low'):'❌ Marked Unavailable'}</div>
+        <div class="stock-actions">
+          <button class="btn btn-sm btn-light" onclick="openStockEdit(${s.id})">Edit</button>
+          <button class="btn btn-sm" style="background:${s.available?'var(--redl)':'var(--gl)'};color:${s.available?'var(--red)':'var(--g)'}" onclick="toggleAvail(${s.id})">${s.available?'Mark Out':'Mark In'}</button>
+        </div>
+      </div>`).join('')}
+  </div>`;}
+
+function toggleAvail(id){
+  const ph=getMyPharmacy();if(!ph) return;
+  const s=ph.stock.find(x=>x.id===id);if(s){s.available=!s.available;}
+  renderPharmMain();
+}
+function openStockEdit(id){
+  const ph=getMyPharmacy();if(!ph) return;
+  const s=ph.stock.find(x=>x.id===id);if(!s) return;
+  document.getElementById('stockModalTitle').textContent='Update: '+s.name;
+  document.getElementById('stockModalContent').innerHTML=`
+    <div class="fg mb-12"><label>Current Quantity</label><input type="number" id="se_qty" value="${s.qty}" min="0"></div>
+    <div class="fg mb-12"><label>MRP (₹)</label><input type="number" id="se_mrp" value="${s.mrp}" min="1"></div>
+    <div class="fg mb-16"><label>Availability</label>
+      <select id="se_avail">
+        <option value="1"${s.available?' selected':''}>Available</option>
+        <option value="0"${!s.available?' selected':''}>Not Available</option>
+      </select>
+    </div>
+    <div class="flex gap-8">
+      <button class="btn btn-g" onclick="saveStockEdit(${s.id})">Save Changes</button>
+      <button class="btn btn-outline" onclick="closeModal('stockModal')">Cancel</button>
+    </div>`;
+  openModal('stockModal');
+}
+function saveStockEdit(id){
+  const ph=getMyPharmacy();if(!ph) return;
+  const s=ph.stock.find(x=>x.id===id);if(!s) return;
+  s.qty=+document.getElementById('se_qty').value||0;
+  s.mrp=+document.getElementById('se_mrp').value||0;
+  s.available=document.getElementById('se_avail').value==='1';
+  closeModal('stockModal');
+  renderPharmMain();
+  showToast('Stock updated successfully','success');
+}
+function openAddStockModal(){
+  document.getElementById('stockModalTitle').textContent='Add New Medicine';
+  document.getElementById('stockModalContent').innerHTML=`
+    <div class="fg mb-12"><label>Medicine Name *</label><input id="as_name" placeholder="e.g. Metformin 500mg"></div>
+    <div class="fg mb-12"><label>Quantity</label><input type="number" id="as_qty" value="50" min="0"></div>
+    <div class="fg mb-16"><label>MRP (₹)</label><input type="number" id="as_mrp" value="50" min="1"></div>
+    <div class="flex gap-8">
+      <button class="btn btn-g" onclick="saveNewStock()">Add to Stock</button>
+      <button class="btn btn-outline" onclick="closeModal('stockModal')">Cancel</button>
+    </div>`;
+  openModal('stockModal');
+}
+function saveNewStock(){
+  const ph=getMyPharmacy();if(!ph) return;
+  const name=document.getElementById('as_name').value.trim();
+  if(!name){showToast('Enter medicine name','err');return;}
+  ph.stock.push({id:Date.now(),name,qty:+document.getElementById('as_qty').value||0,mrp:+document.getElementById('as_mrp').value||0,available:true});
+  closeModal('stockModal');
+  renderPharmMain();
+  showToast('Medicine added to stock','success');
+}
+
+function renderPharmInquiries(){
+  const ph=getMyPharmacy();if(!ph) return '';
+  const myInq=DB.inquiries.filter(i=>i.pharmacyIds.includes(ph.id));
+  return `<div class="page-hdr"><div><h2>Incoming Inquiries</h2><p>Prescription inquiries from customers</p></div></div>
+  ${myInq.length?`<div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>Inquiry ID</th><th>Patient</th><th>Medicines</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${myInq.map(i=>`<tr>
+      <td><strong>${i.id}</strong></td>
+      <td>${i.patientName}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${i.meds.map(m=>m.name).join(', ')}</td>
+      <td><span class="badge ${i.status==='ordered'?'badge-g':'badge-y'}">${i.status}</span></td>
+      <td><button class="btn btn-sm btn-g" onclick="openRespondInquiry('${i.id}')">View & Respond</button></td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`:`<div class="empty-state"><div class="ei">📋</div><p>No inquiries received yet</p></div>`}`;}
+
+function openRespondInquiry(inqId){
+  const ph=getMyPharmacy();if(!ph) return;
+  const inq=DB.inquiries.find(i=>i.id===inqId);if(!inq) return;
+  const content=`
+    <div class="alert alert-info mb-16">Patient: <strong>${inq.patientName}</strong></div>
+    <table class="mtable mb-16">
+      <thead><tr><th>Medicine</th><th>Requested Qty</th><th>Your Stock</th><th>MRP (₹)</th><th>Available?</th></tr></thead>
+      <tbody>${inq.meds.map(m=>{
+        const stock=ph.stock.find(s=>s.name.toLowerCase().includes(m.name.toLowerCase().split(' ')[0]));
+        return `<tr>
+          <td>${m.name}</td>
+          <td>${m.qty}</td>
+          <td>${stock?stock.qty:'—'}</td>
+          <td>${stock?stock.mrp:'—'}</td>
+          <td><span class="badge ${stock&&stock.available?'badge-g':'badge-r'}">${stock&&stock.available?'In Stock':'Not Available'}</span></td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+    <div class="flex gap-8">
+      <button class="btn btn-g" onclick="confirmInquiryResponse('${inqId}','confirmed')">✅ Confirm & Quote</button>
+      <button class="btn btn-outline" onclick="closeModal('inquiryRespondModal')">Close</button>
+    </div>`;
+  document.getElementById('inquiryRespondContent').innerHTML=content;
+  openModal('inquiryRespondModal');
+}
+function confirmInquiryResponse(inqId,resp){
+  const inq=DB.inquiries.find(i=>i.id===inqId);
+  if(inq&&inq.status==='pending'){inq.status='responded';}
+  closeModal('inquiryRespondModal');
+  showToast('Response sent to customer','success');
+  renderPharmMain();
+}
+
+function renderPharmOrders(){
+  const ph=getMyPharmacy();if(!ph) return '';
+  const myOrders=DB.orders.filter(o=>o.pharmacyId===ph.id);
+  return `<div class="page-hdr"><div><h2>Active Orders</h2></div></div>
+  ${myOrders.length?`<div class="dtable-wrap"><table class="dtable">
+    <thead><tr><th>Order ID</th><th>Patient</th><th>Medicines</th><th>Total</th><th>Delivery</th><th>Status</th></tr></thead>
+    <tbody>${myOrders.map(o=>`<tr>
+      <td><strong>#${o.id}</strong><div class="text-xs text-muted">${o.date}</div></td>
+      <td>${o.patientName}<div class="text-xs text-muted">${o.phone}</div></td>
+      <td class="text-xs">${o.meds.map(m=>m.name).join(', ')}</td>
+      <td class="font-b col-g">₹${o.total}</td>
+      <td class="text-sm">${o.address?.substring(0,30)}...</td>
+      <td>
+        <select onchange="updateOrderStatus('${o.id}',this.value)" style="font-size:12px;padding:4px 8px">
+          ${['Confirmed','Preparing','Out for Delivery','Delivered','Cancelled'].map(s=>`<option${o.status===s?' selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`:`<div class="empty-state"><div class="ei">📦</div><p>No orders yet</p></div>`}`;}
+
+function renderPharmProfile(){
+  const ph=getMyPharmacy();if(!ph) return '';
+  return `<div class="page-hdr"><div><h2>Pharmacy Profile</h2></div><button class="btn btn-g btn-sm" onclick="savePharmProfile()">Save Changes</button></div>
+  <div class="card" style="max-width:600px">
+    <div class="frow">
+      <div class="fg span2"><label>Pharmacy Name</label><input id="pp_name" value="${ph.name}"></div>
+      <div class="fg"><label>Discount (%)</label><input type="number" id="pp_disc" value="${ph.discount}" min="0" max="50"></div>
+      <div class="fg"><label>Rating</label><input type="number" id="pp_rat" value="${ph.rating}" step="0.1" min="0" max="5"></div>
+      <div class="fg"><label>Phone</label><input type="tel" id="pp_phone" value="${ph.phone}"></div>
+      <div class="fg"><label>Delivery Info</label><input id="pp_del" value="${ph.delivery}"></div>
+      <div class="fg"><label>Avg Delivery Time</label><input id="pp_time" value="${ph.time}"></div>
+      <div class="fg"><label>Tagline</label><input id="pp_tag" value="${ph.tagline}"></div>
+      <div class="fg span2"><label>Address</label><textarea id="pp_addr">${ph.address}</textarea></div>
+    </div>
+  </div>`;}
+
+function savePharmProfile(){
+  const ph=getMyPharmacy();if(!ph) return;
+  ph.name=document.getElementById('pp_name').value||ph.name;
+  ph.discount=+document.getElementById('pp_disc').value||ph.discount;
+  ph.rating=+document.getElementById('pp_rat').value||ph.rating;
+  ph.phone=document.getElementById('pp_phone').value||ph.phone;
+  ph.delivery=document.getElementById('pp_del').value||ph.delivery;
+  ph.time=document.getElementById('pp_time').value||ph.time;
+  ph.tagline=document.getElementById('pp_tag').value||ph.tagline;
+  ph.address=document.getElementById('pp_addr').value||ph.address;
+  showToast('Profile saved successfully','success');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+// Close on overlay click
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{if(e.target===ov) ov.classList.remove('open');});
+});
+
+let toastTimer;
+function showToast(msg,type='success'){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:9999;transition:.3s;box-shadow:0 4px 20px rgba(0,0,0,.15)';document.body.appendChild(t);}
+  t.textContent=msg;
+  t.style.background=type==='err'?'var(--red)':type==='warn'?'var(--acc)':'var(--g)';
+  t.style.color='#fff';t.style.opacity='1';t.style.transform='translateY(0)';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(8px)';},3000);
+}
+
+// Init
+updateNav('home');
+goto('home');
+</script>
+</body>
+</html>
